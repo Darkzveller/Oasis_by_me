@@ -1,0 +1,13 @@
+# Données personnelles et identifiants OASIS : ne jamais publier
+*.har
+server/diagnostic.py
+server/test_login.py
+server/mymarks.html
+server/notes_brutes.html
+server/notes_data.json
+server/page_apres_login.html
+
+# Fichiers générés
+__pycache__/
+*.pyc
+*.apk

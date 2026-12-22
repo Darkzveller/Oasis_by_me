@@ -1,0 +1,2 @@
+# Captures réseau : contiennent des identifiants en clair
+*.har
