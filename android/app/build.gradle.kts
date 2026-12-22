@@ -14,11 +14,14 @@ android {
         applicationId = "com.darkzveller.oasisnotes"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3"
-        // arm64-v8a : téléphones ; x86_64 : émulateur sur PC
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        versionCode = 6
+        versionName = "1.5"
+        // Téléphones 64 bits. Ajouter "x86_64" pour un émulateur sur PC.
+        ndk { abiFilters += "arm64-v8a" }
     }
+
+    // Même clé que les versions déjà installées : Android l'exige pour les mettre à jour
+    buildTypes.getByName("release") { signingConfig = signingConfigs.getByName("debug") }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

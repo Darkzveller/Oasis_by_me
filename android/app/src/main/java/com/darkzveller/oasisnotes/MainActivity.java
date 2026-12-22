@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private WebView webView;
+    private Updater updater;
     private byte[] documentToSave;  // en attente du choix de l'emplacement
 
     @Override
@@ -64,6 +65,13 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         webView.loadUrl("https://" + HOST + "/");
+        updater = new Updater(this);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        updater.check();
     }
 
     /** Le bouton retour ferme d'abord le détail d'une note, puis met l'app en arrière-plan. */
@@ -80,6 +88,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        updater.close();
         // Ferme la session OASIS restée ouverte pour les documents
         executor.execute(() -> python("logout"));
         executor.shutdown();
@@ -213,6 +222,7 @@ public class MainActivity extends Activity {
                 if ("/android_bridge.js".equals(path)) {
                     return response("text/javascript", readAsset("android_bridge.js"));
                 }
+                if ("/logo.png".equals(path)) return response("image/png", readAsset("logo.png"));
             } catch (IOException e) {
                 throw new IllegalStateException("Interface absente de l'APK", e);
             }

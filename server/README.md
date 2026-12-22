@@ -44,10 +44,10 @@ Le dossier `android/` contient l'application pour téléphone (Android 8 ou plus
 Pour la compiler, il faut Python 3.12, un JDK 17 et le SDK Android 36. Depuis `android/` :
 
 ```powershell
-.\gradlew.bat assembleDebug
+.\gradlew.bat assembleRelease
 ```
 
-L'APK est créé dans `android/app/build/outputs/apk/debug/`.
+L'APK est créé dans `android/app/build/outputs/apk/release/`. `python publier.py` le publie ensuite sur la branche `apk` de ce dépôt : à l'ouverture, l'application propose la nouvelle version et Android demande de confirmer l'installation.
 
 ## Fonctionnement
 
