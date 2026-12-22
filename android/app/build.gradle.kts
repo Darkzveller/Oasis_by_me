@@ -14,8 +14,8 @@ android {
         applicationId = "com.darkzveller.oasisnotes"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
         // Téléphones 64 bits. Ajouter "x86_64" pour un émulateur sur PC.
         ndk { abiFilters += "arm64-v8a" }
     }

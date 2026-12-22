@@ -13,7 +13,7 @@ On se connecte avec ses identifiants OASIS habituels : l'application récupère 
 - **Détail d'une note** en cliquant dessus : coefficient, moyenne de la classe, note minimale, note maximale et position dans la classe.
 - **Épreuves** de chaque matière, avec leur date et leur note.
 - **Code couleur** : vert à partir de 14, jaune à partir de 10, rouge en dessous.
-- **Fond bleu animé**, avec un interrupteur à glisser qui fait flotter la photo de profil OASIS en petits exemplaires.
+- **Fond bleu animé**, où la photo de profil OASIS flotte en petits exemplaires une fois connecté.
 
 ## Installation
 
@@ -70,7 +70,6 @@ L'APK est créé dans `android/app/build/outputs/apk/release/`. `python publier.
 ## Confidentialité
 
 - `server.py` n'enregistre ni les identifiants, ni les notes, ni la photo, ni le numéro INE, ni l'adresse mail, ni les documents sur le disque. Le mot de passe sert uniquement à se connecter à OASIS.
-- Seule la préférence du fond photo est conservée, dans le navigateur.
 - Ne pas publier d'identifiants, de pages OASIS enregistrées ni de captures réseau `.har`. Le fichier `.gitignore` écarte celles du projet.
 
 ## Limites connues

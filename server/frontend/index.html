@@ -78,27 +78,6 @@
     body.photos-on .sem-avg-badge { background: rgba(18,34,78,0.9); }
     body.photos-on :is(header, .user-bar span, .sem-title) { text-shadow: 0 1px 6px #0a1020, 0 0 2px #0a1020; }
 
-    /* ── Interrupteur à glisser ──────────────────────────────────────────── */
-    .photo-toggle {
-      margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-      font-size: 0.8rem; font-weight: 600; color: var(--text);
-    }
-    .photo-toggle[hidden] { display: none; }
-    .switch {
-      position: relative; width: 60px; height: 32px; border-radius: 100px;
-      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
-      cursor: grab; touch-action: none; transition: background var(--trans);
-    }
-    .switch[aria-checked="true"] { background: var(--accent); }
-    .switch:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; }
-    .switch-knob {
-      position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
-      border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-      transform: translateX(var(--x, 0px)); transition: transform var(--trans);
-    }
-    .switch.dragging { cursor: grabbing; }
-    .switch.dragging .switch-knob { transition: none; }
-
     @media (prefers-reduced-motion: reduce) {
       .blob { animation: none; }
     }
@@ -670,7 +649,6 @@
     @media (max-width: 560px) {
       header { gap: 12px; }
       header h1 { font-size: 1.15rem; }
-      .photo-toggle { flex-direction: column-reverse; gap: 4px; font-size: 0.7rem; }
       .login-card { padding: 28px 20px; }
       .stats-grid  { grid-template-columns: 1fr; }
       .modal-fixed     { padding: 20px 18px 0; }
@@ -707,14 +685,6 @@
     <div>
       <h1>OASIS — Mes Notes</h1>
       <p>Polytech Sorbonne</p>
-    </div>
-    <!-- Visible une fois connecté, si le compte OASIS a une photo -->
-    <div class="photo-toggle" id="photoToggle" hidden>
-      <span id="photoToggleLabel">Fond photo</span>
-      <button class="switch" id="photoSwitch" type="button" role="switch"
-              aria-checked="false" aria-labelledby="photoToggleLabel">
-        <span class="switch-knob"></span>
-      </button>
     </div>
   </header>
 
@@ -1396,11 +1366,9 @@ $('modalOverlay').addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 /* ── Fond photo ─────────────────────────────────────────────────────────── */
-const PHOTO_PREF = 'oasis-fond-photo';
-const SWITCH_TRAVEL = 28;              // course du curseur, en px
+// Affiché dès la connexion, si le compte OASIS a une photo
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let photoUrl = null;                   // gardée en mémoire seulement
-let photosOn = false;
 let sprites  = [];
 let photoRaf = 0;
 let lastTick = 0;
@@ -1451,7 +1419,7 @@ function tickSprites(now) {
 
 function refreshPhotoBg() {
   cancelAnimationFrame(photoRaf);
-  const active = photosOn && photoUrl !== null;
+  const active = photoUrl !== null;
   document.body.classList.toggle('photos-on', active);
   if (!active) {
     $('photoBg').innerHTML = '';
@@ -1464,59 +1432,10 @@ function refreshPhotoBg() {
   else photoRaf = requestAnimationFrame(tickSprites);
 }
 
-function setPhotosOn(on) {
-  const changed = on !== photosOn;
-  photosOn = on;
-  $('photoSwitch').setAttribute('aria-checked', String(on));
-  $('photoSwitch').style.setProperty('--x', (on ? SWITCH_TRAVEL : 0) + 'px');
-  if (changed) refreshPhotoBg();
-}
-
 function setPhoto(url) {
   photoUrl = url;
-  $('photoToggle').hidden = url === null;
   refreshPhotoBg();
 }
-
-// L'interrupteur se glisse, se clique, ou s'active au clavier
-let drag = null;
-let skipClick = false;
-function choosePhotos(on) {
-  setPhotosOn(on);
-  try { localStorage.setItem(PHOTO_PREF, on ? '1' : '0'); } catch {}
-}
-$('photoSwitch').addEventListener('pointerdown', e => {
-  if (e.button !== 0) return;
-  skipClick = false;
-  drag = { startX: e.clientX, from: photosOn ? SWITCH_TRAVEL : 0, x: 0, moved: false };
-  $('photoSwitch').setPointerCapture(e.pointerId);
-});
-$('photoSwitch').addEventListener('pointermove', e => {
-  if (!drag) return;
-  const dx = e.clientX - drag.startX;
-  if (Math.abs(dx) > 4) drag.moved = true;
-  if (!drag.moved) return;
-  drag.x = Math.max(0, Math.min(SWITCH_TRAVEL, drag.from + dx));
-  $('photoSwitch').classList.add('dragging');
-  $('photoSwitch').style.setProperty('--x', drag.x + 'px');
-});
-function endDrag(e) {
-  if (!drag) return;
-  const d = drag;
-  drag = null;
-  $('photoSwitch').classList.remove('dragging');
-  if (!d.moved) return;                // simple clic : géré par "click"
-  skipClick = e.type === 'pointerup';
-  if (e.type === 'pointerup') choosePhotos(d.x > SWITCH_TRAVEL / 2);
-  else setPhotosOn(photosOn);
-}
-$('photoSwitch').addEventListener('pointerup', endDrag);
-$('photoSwitch').addEventListener('pointercancel', endDrag);
-$('photoSwitch').addEventListener('click', e => {
-  // e.detail vaut 0 pour une activation au clavier
-  if (skipClick && e.detail !== 0) { skipClick = false; return; }
-  choosePhotos(!photosOn);
-});
 
 // Répartir à nouveau les photos quand la largeur change (rotation, fenêtre)
 let lastWidth = innerWidth;
@@ -1526,7 +1445,8 @@ addEventListener('resize', () => {
   if (sprites.length) refreshPhotoBg();
 });
 
-try { setPhotosOn(localStorage.getItem(PHOTO_PREF) === '1'); } catch {}
+// Choix enregistré par les anciennes versions, qui avaient un interrupteur
+try { localStorage.removeItem('oasis-fond-photo'); } catch {}
 
 /* ── Logout ─────────────────────────────────────────────────────────────── */
 $('logoutBtn').addEventListener('click', () => {
